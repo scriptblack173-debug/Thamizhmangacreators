@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>Thamizh Manga Creators - Official Website</title>
+    <meta name="description" content="A world-class manga publishing platform and creator community. Read for free — no login required." />
+    <meta property="og:image" content="https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <!-- GSAP for Scroll Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+    </script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client">
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #three-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glow-red {
+            box-shadow: 0 0 40px rgba(220, 38, 38, 0.5);
+        }
+        .glow-gold {
+            box-shadow: 0 0 30px rgba(234, 179, 8, 0.4);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fbbf24 0%, #dc2626 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ---- NAVIGATION ---- */
+        nav {
+            padding: 12px 16px;
+            min-height: 64px;
+        }
+
+        .nav-brand {
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: none;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links.open {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 60;
+            align-items: center;
+        }
+
+        .nav-links a {
+            padding: 8px 0;
+            font-size: 1rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-actions button,
+        .nav-actions a {
+            font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+            padding: 6px 12px;
+            white-space: nowrap;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px;
+            background: none;
+            border: none;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: #fff;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(4px, 4px);
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(4px, -4px);
+        }
+
+        /* ---- HERO ---- */
+        #home {
+            min-height: 100dvh;
+            padding: 64px 16px 40px;
+        }
+
+        #home h1 {
+            font-size: clamp(2.5rem, 12vw, 7rem);
+            line-height: 1.1;
+        }
+
+        #home p {
+            font-size: clamp(0.95rem, 2vw, 1.25rem);
+            padding: 12px 16px;
+        }
+
+        #home .hero-buttons {
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #home .hero-buttons button {
+            width: 100%;
+            max-width: 320px;
+            padding: 14px 20px;
+            font-size: clamp(0.9rem, 1.5vw, 1rem);
+        }
+
+        /* ---- TRAILER GRID ---- */
+        #trailer {
+            padding: 40px 12px;
+        }
+
+        #trailer h2 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+        }
+
+        .trailer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(180px, 45vw), 1fr));
+            gap: 16px;
+            padding: 0 4px;
+        }
+
+        .trailer-item {
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            cursor: pointer;
+        }
+
+        .trailer-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ---- ABOUT ---- */
+        #about {
+            padding: 40px 12px;
+        }
+
+        #about h2 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+        }
+
+        .info-card {
+            padding: 20px 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-card h3 {
+            font-size: clamp(1.2rem, 3vw, 1.75rem);
+        }
+
+        .info-card .grid {
+            gap: 20px;
+        }
+
+        /* ---- TEAM ---- */
+        .team-section {
+            padding: 40px 12px;
+        }
+
+        .team-section h2 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+        }
+
+        .founder-card {
+            padding: 24px 16px;
+            margin-bottom: 32px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            /* ← explicit center */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .founder-card .profile-img {
+            width: clamp(140px, 30vw, 200px);
+            height: clamp(140px, 30vw, 200px);
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(220, 38, 38, 0.4);
+            margin-bottom: 16px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            /* ← center fix */
+        }
+
+        .founder-card .name {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .founder-card .title {
+            font-size: clamp(0.85rem, 1.5vw, 1rem);
+            color: #fbbf24;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .founder-card .bio {
+            font-size: clamp(0.85rem, 1.5vw, 1rem);
+            padding: 0 4px;
+            color: #d1d5db;
+            line-height: 1.7;
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .founder-card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .founder-card .tags span {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: clamp(0.6rem, 1vw, 0.7rem);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #9ca3af;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(140px, 44vw), 1fr));
+            gap: 14px;
+        }
+
+        .team-member {
+            padding: 16px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(220, 38, 38, 0.2);
+        }
+
+        .team-member .avatar {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .team-member .name {
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .team-member .role {
+            font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+            color: #fbbf24;
+            margin-top: 2px;
+        }
+
+        .team-member .desc {
+            font-size: clamp(0.6rem, 1vw, 0.7rem);
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ---- MODALS ---- */
+        .modal-box {
+            padding: 24px 18px;
+            margin: 12px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90dvh;
+            overflow-y: auto;
+        }
+
+        .modal-box .modal-title {
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+        }
+
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            font-size: 16px;
+        }
+
+        /* ---- READER OVERLAY ---- */
+        #reader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        #reader-overlay.active {
+            display: flex;
+        }
+
+        .reader-page {
+            max-width: 100%;
+            width: 100%;
+            border-radius: 8px;
+            margin: 8px auto;
+            max-width: 700px;
+        }
+
+        .close-reader {
+            font-size: clamp(2rem, 6vw, 3rem);
+            position: sticky;
+            top: 12px;
+            right: 16px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            color: #fff;
+            cursor: pointer;
+            z-index: 10000;
+            align-self: flex-end;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+
+        .close-reader:hover {
+            background: rgba(220, 38, 38, 0.3);
+            border-color: rgba(220, 38, 38, 0.5);
+        }
+
+        .reader-section {
+            padding: 0 4px;
+            max-width: 100%;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .reader-section h3 {
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+        }
+
+        .reader-login-prompt {
+            text-align: center;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .reader-login-prompt a {
+            color: #f87171;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .reader-login-prompt a:hover {
+            color: #ef4444;
+        }
+
+        .reader-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto 12px;
+        }
+
+        .reader-nav button {
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+        }
+
+        .reader-nav button:hover {
+            background: rgba(220, 38, 38, 0.3);
+            border-color: rgba(220, 38, 38, 0.5);
+        }
+
+        .reader-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .reader-nav .page-indicator {
+            color: #9ca3af;
+            font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* ---- FOOTER ---- */
+        footer {
+            padding: 24px 12px;
+        }
+
+        footer .brand {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+        }
+
+        /* ---- UTILITY ---- */
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+        .gap-4 {
+            gap: 16px;
+        }
+
+        /* ---- MEDIA QUERIES ---- */
+        @media (min-width: 640px) {
+            nav {
+                padding: 14px 24px;
+            }
+
+            #home {
+                padding: 72px 24px 60px;
+            }
+
+            #home .hero-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            #home .hero-buttons button {
+                width: auto;
+                max-width: none;
+            }
+
+            .trailer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(200px, 30vw), 1fr));
+                gap: 20px;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(160px, 30vw), 1fr));
+                gap: 20px;
+            }
+
+            .founder-card {
+                padding: 32px 28px;
+            }
+
+            .info-card {
+                padding: 28px 24px;
+            }
+
+            #about {
+                padding: 60px 24px;
+            }
+            .team-section {
+                padding: 60px 24px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            nav {
+                padding: 16px 32px;
+            }
+
+            .nav-links {
+                display: flex !important;
+                flex-direction: row;
+                position: static;
+                width: auto;
+                background: none;
+                backdrop-filter: none;
+                padding: 0;
+                border: none;
+            }
+
+            .nav-links a {
+                width: auto;
+                padding: 4px 0;
+                font-size: 0.85rem;
+            }
+
+            .hamburger {
+                display: none !important;
+            }
+
+            #home {
+                padding: 80px 40px 80px;
+            }
+
+            .trailer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(220px, 22vw), 1fr));
+                gap: 24px;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(180px, 20vw), 1fr));
+                gap: 24px;
+            }
+
+            .founder-card {
+                padding: 40px 32px;
+                max-width: 800px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .info-card {
+                padding: 32px 28px;
+            }
+
+            #about {
+                padding: 80px 32px;
+            }
+            .team-section {
+                padding: 80px 32px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            nav {
+                padding: 20px 48px;
+            }
+
+            .nav-links {
+                gap: 28px;
+            }
+
+            .nav-links a {
+                font-size: 0.9rem;
+            }
+
+            #home {
+                padding: 100px 60px 100px;
+            }
+
+            .trailer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(250px, 18vw), 1fr));
+                gap: 28px;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fill, minmax(min(200px, 16vw), 1fr));
+                gap: 28px;
+            }
+
+            #about {
+                padding: 100px 48px;
+            }
+            .team-section {
+                padding: 100px 48px;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .trailer-grid {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(5, 1fr);
+                max-width: 900px;
+                margin: 0 auto;
+            }
+
+            #about .container,
+            .team-section .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+        }
+
+        /* ---- Toast notification ---- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            font-size: 14px;
+            z-index: 99999;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 90vw;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            border-color: #22c55e;
+        }
+        .toast.error {
+            border-color: #dc2626;
+        }
+        .toast.info {
+            border-color: #3b82f6;
+        }
+
+        /* ---- nav-link underline ---- */
+        .nav-link {
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #dc2626;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ---- scrollbar ---- */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b91c1c;
+        }
+
+        /* ---- modal overlay ---- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(16px);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            position: relative;
+            max-height: 90dvh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 4px 8px;
+        }
+        .modal-close:hover {
+            color: #ef4444;
+        }
+
+        .modal-sub {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            color: #d1d5db;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #dc2626;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-secondary {
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 14px;
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+        .auth-toggle a {
+            color: #f87171;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .auth-toggle a:hover {
+            color: #ef4444;
+        }
+
+        .divider-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4b5563;
+            font-size: 0.75rem;
+            margin: 12px 0;
+        }
+        .divider-line::before,
+        .divider-line::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .google-signin-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        .admin-tabs button {
+            padding: 6px 16px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .admin-tabs button.active {
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(220, 38, 38, 0.4);
+            color: #fff;
+        }
+        .admin-tabs button:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .admin-content-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 4px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .admin-item .info {
+            flex: 1;
+            min-width: 120px;
+        }
+        .admin-item .title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+        .admin-item .meta {
+            font-size: 0.65rem;
+            color: #6b7280;
+        }
+        .admin-item .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .admin-item .actions button {
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .admin-item .actions .edit-btn {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+        .admin-item .actions .edit-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+        }
+        .admin-item .actions .delete-btn {
+            background: rgba(220, 38, 38, 0.2);
+            color: #f87171;
+        }
+        .admin-item .actions .delete-btn:hover {
+            background: rgba(220, 38, 38, 0.3);
+        }
+
+        /* ---- comment/review styles ---- */
+        .comment-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .comment-item .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .comment-item .user {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+        .comment-item .time {
+            font-size: 0.65rem;
+            color: #6b7280;
+        }
+        .comment-item .text {
+            font-size: 0.85rem;
+            color: #d1d5db;
+            line-height: 1.5;
+        }
+        .comment-item .actions-bar {
+            display: flex;
+            gap: 14px;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+        .comment-item .actions-bar span {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.3s;
+        }
+        .comment-item .actions-bar span:hover {
+            color: #d1d5db;
+        }
+        .comment-item .actions-bar .liked {
+            color: #ef4444;
+        }
+        .role-badge {
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-left: 4px;
+            display: inline-block;
+        }
+
+        .review-stars {
+            display: flex;
+            gap: 4px;
+        }
+        .review-stars i {
+            font-size: 1.2rem;
+            color: #4b5563;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .review-stars i.active {
+            color: #fbbf24;
+        }
+        .review-stars i:hover {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D BACKGROUND -->
+    <div id="three-container"></div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ======================== MODALS ======================== -->
+
+    <!-- CREATOR REGISTER MODAL -->
+    <div id="creator-register-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('creator-register-modal')">&times;</button>
+            <div class="modal-title gradient-text">Join as Creator</div>
+            <div class="modal-sub">Register to collaborate with the Thamizh Manga community.</div>
+            <form id="creator-register-form" onsubmit="registerCreator(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="cr-name" required placeholder="Your full name" />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="cr-email" required placeholder="you@example.com" />
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="cr-username" required placeholder="Choose a username" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="cr-password" required placeholder="Min 6 characters" minlength="6" />
+                </div>
+                <div class="form-group">
+                    <label>Your Role</label>
+                    <select id="cr-role" required>
+                        <option value="">Select your role</option>
+                        <option value="Dubbing Artist">🎤 Dubbing Artist</option>
+                        <option value="Editor">✂️ Editor</option>
+                        <option value="Script Writer">📝 Script Writer</option>
+                        <option value="Manga Artist">🎨 Manga Artist</option>
+                        <option value="Voice Actor">🎙️ Voice Actor</option>
+                        <option value="Animator">🖌️ Animator</option>
+                        <option value="Colorist">🎨 Colorist</option>
+                        <option value="Letterer">🔤 Letterer</option>
+                        <option value="Storyboard Artist">📋 Storyboard Artist</option>
+                        <option value="Sound Designer">🔊 Sound Designer</option>
+                        <option value="Translator">🌐 Translator</option>
+                        <option value="Producer">🎬 Producer</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tell us about yourself</label>
+                    <textarea id="cr-bio" placeholder="Share your experience, portfolio links, or passion for manga..." rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Register as Creator</button>
+            </form>
+            <div class="auth-toggle">
+                Already have an account? <a onclick="openModal('reader-login-modal'); closeModal('creator-register-modal');">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- READER LOGIN MODAL -->
+    <div id="reader-login-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('reader-login-modal')">&times;</button>
+            <div class="modal-title gradient-text">Login</div>
+            <div class="modal-sub">Login to comment, like, share, and review.</div>
+
+            <div class="google-signin-wrapper" id="google-signin-wrapper"></div>
+            <div class="divider-line">or continue with email</div>
+
+            <form id="reader-login-form" onsubmit="loginReader(event)">
+                <div class="form-group">
+                    <label>Username or Email</label>
+                    <input type="text" id="rl-username" required placeholder="Enter username or email" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="rl-password" required placeholder="Enter password" />
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <div class="auth-toggle">
+                Don't have an account? <a onclick="openModal('reader-register-modal'); closeModal('reader-login-modal');">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- READER REGISTER MODAL -->
+    <div id="reader-register-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('reader-register-modal')">&times;</button>
+            <div class="modal-title gradient-text">Create Account</div>
+            <div class="modal-sub">Join the community to comment, like, share, and review.</div>
+
+            <div class="google-signin-wrapper" id="google-signin-register-wrapper"></div>
+            <div class="divider-line">or sign up with email</div>
+
+            <form id="reader-register-form" onsubmit="registerReader(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="rr-name" required placeholder="Your full name" />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="rr-email" required placeholder="you@example.com" />
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="rr-username" required placeholder="Choose a username" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="rr-password" required placeholder="Min 6 characters" minlength="6" />
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+            <div class="auth-toggle">
+                Already have an account? <a onclick="openModal('reader-login-modal'); closeModal('reader-register-modal');">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-login-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('admin-login-modal')">&times;</button>
+            <div class="modal-title gradient-text">Admin Login</div>
+            <div class="modal-sub">Secure access for content management.</div>
+            <form id="admin-login-form" onsubmit="loginAdmin(event)">
+                <div class="form-group">
+                    <label>Admin Username</label>
+                    <input type="text" id="al-username" required placeholder="Enter admin username" />
+                </div>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="al-password" required placeholder="Enter admin password" />
+                </div>
+                <button type="submit" class="btn-primary">Login as Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD MODAL -->
+    <div id="admin-dashboard-modal" class="modal-overlay admin-dashboard">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('admin-dashboard-modal'); renderAdminDashboard();">&times;</button>
+            <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
+                <div class="modal-title gradient-text" style="font-size:clamp(1.2rem,3vw,1.8rem);">Admin Dashboard</div>
+                <span id="admin-welcome" class="text-sm text-gray-400"></span>
+            </div>
+            <div class="modal-sub">Manage all content — videos, audio, images, PDFs, and text posts.</div>
+
+            <div class="admin-tabs" id="admin-tabs">
+                <button class="active" data-tab="manage" onclick="switchAdminTab('manage')">📦 Manage</button>
+                <button data-tab="add" onclick="switchAdminTab('add')">➕ Add</button>
+                <button data-tab="users" onclick="switchAdminTab('users')">👥 Users</button>
+            </div>
+
+            <div id="admin-tab-manage">
+                <div class="admin-content-list" id="admin-content-list"></div>
+            </div>
+
+            <div id="admin-tab-add">
+                <div class="add-content-form active" id="add-content-form">
+                    <form id="admin-add-form" onsubmit="addContent(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Content Type</label>
+                                <select id="ac-type" required>
+                                    <option value="">Select type</option>
+                                    <option value="video">🎬 Video</option>
+                                    <option value="audio">🎵 Audio</option>
+                                    <option value="image">🖼️ Image</option>
+                                    <option value="pdf">📄 PDF</option>
+                                    <option value="text">📝 Text Post</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="ac-title" required placeholder="Content title" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Content URL / Embed Link</label>
+                            <input type="text" id="ac-url" placeholder="YouTube, SoundCloud, image URL, or PDF link" />
+                        </div>
+                        <div class="form-group">
+                            <label>Description / Text Content</label>
+                            <textarea id="ac-desc" rows="2" placeholder="Write your text post or describe the content..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Thumbnail URL (optional)</label>
+                            <input type="text" id="ac-thumb" placeholder="Thumbnail image URL" />
+                        </div>
+                        <button type="submit" class="btn-primary">Add Content</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="admin-tab-users">
+                <div id="admin-user-list" class="admin-content-list"></div>
+            </div>
+
+            <div class="mt-4 flex justify-between items-center flex-wrap gap-2">
+                <button class="btn-secondary" onclick="logoutAdmin()">🚪 Logout</button>
+                <span id="admin-stats" class="text-xs text-gray-500"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <div class="content">
+
+        <!-- NAVIGATION -->
+        <nav class="fixed top-0 w-full z-50 glass px-4 py-3 md:px-8 flex justify-between items-center">
+            <div class="nav-brand font-black tracking-widest">
+                <span class="gradient-text">THAMIZH</span> <span class="text-white">MANGA CREATORS</span>
+            </div>
+
+            <div class="nav-links text-sm font-medium" id="navLinks">
+                <a href="#home" class="nav-link text-gray-200 hover:text-red-500">HOME</a>
+                <a href="#trailer" class="nav-link text-gray-200 hover:text-red-500">TRAILER</a>
+                <a href="#reader" class="nav-link text-gray-200 hover:text-red-500" onclick="event.preventDefault(); handleReadNow();">READ</a>
+                <a href="#about" class="nav-link text-gray-200 hover:text-red-500">ABOUT US</a>
+                <a href="#team" class="nav-link text-gray-200 hover:text-red-500">TEAM</a>
+                <a id="nav-admin-link" href="#" class="nav-link text-gray-200 hover:text-red-500 admin-link" onclick="event.preventDefault(); openAdminDashboard();" style="display:none;">
+                    <i class="fas fa-crown"></i> ADMIN
+                    <span class="dot" style="position:absolute;top:-4px;right:-8px;width:8px;height:8px;background:#dc2626;border-radius:50%;animation:pulse-dot 1.5s infinite;"></span>
+                </a>
+                <span id="nav-user-status" class="text-sm text-gray-400"></span>
+                <a id="nav-logout-btn" href="#" onclick="event.preventDefault(); logoutReader();" class="text-xs text-red-400 hover:text-red-300" style="display:none;">Logout</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="#" onclick="event.preventDefault(); handleReadNow();" id="header-read-btn" class="px-4 py-1.5 bg-red-600 rounded-full text-xs font-bold tracking-wider hover:bg-red-700 transition shadow-[0_0_15px_rgba(220,38,38,0.5)]">
+                    READ NOW
+                </a>
+                <button class="hamburger md:hidden" onclick="toggleNav()" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- HERO SECTION -->
+        <section id="home" class="min-h-screen flex flex-col justify-center items-center relative overflow-hidden px-4 pt-16">
+            <div class="absolute inset-0 opacity-40">
+                <img src="https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg" class="w-full h-full object-cover blur-sm" alt="Thamizh Guardians Background" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+            </div>
+
+            <div class="relative z-10 max-w-5xl mx-auto text-center w-full">
+                <div class="mb-4 inline-block">
+                    <span class="text-xs font-bold tracking-[0.3em] text-red-500 border border-red-500/30 px-3 py-1 rounded-full bg-black/30 backdrop-blur-md">
+                        OFFICIAL TRAILER
+                    </span>
+                </div>
+
+                <h1 class="font-black mb-4 leading-tight">
+                    <span class="block text-white drop-shadow-[0_0_30px_rgba(255,215,0,0.5)]">THE</span>
+                    <span class="block gradient-text drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]">THAMIZH GUARDIAN</span>
+                </h1>
+
+                <p class="text-gray-300 max-w-2xl mx-auto mb-6 leading-relaxed backdrop-blur-sm bg-black/30 p-3 rounded-xl border border-white/10">
+                    <i>"In a world where ancient Tamil legends are more than just stories, a group of young guardians discovers a hidden legacy..."</i>
+                </p>
+
+                <div class="hero-buttons flex flex-wrap justify-center gap-3">
+                    <button onclick="handleReadNow()" class="px-6 py-3 bg-gradient-to-r from-red-600 to-crimson-700 text-white font-bold rounded-full hover:scale-105 transition shadow-[0_0_30px_rgba(220,38,38,0.5)]">
+                        <i class="fas fa-play mr-2"></i> READ TRAILER
+                    </button>
+                    <button onclick="openModal('creator-register-modal')" class="px-6 py-3 bg-black/50 backdrop-blur-md border border-white/20 text-white font-bold rounded-full hover:bg-white/10 transition">
+                        <i class="fas fa-users mr-2"></i> JOIN CREATORS
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRAILER GRID -->
+        <section id="trailer" class="py-12 md:py-20 px-4 max-w-7xl mx-auto">
+            <div class="text-center mb-10 md:mb-16">
+                <h2 class="font-bold mb-2">
+                    THE <span class="gradient-text">PROPHECY</span> UNFOLDS
+                </h2>
+                <p class="text-gray-400">Every panel tells a story. Every page is a legacy.</p>
+            </div>
+
+            <div class="trailer-grid">
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(0)">
+                    <img src="https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg" alt="Page 0" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 0</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(1)">
+                    <img src="https://i.postimg.cc/jq901HY9/thamizh-gaurdians-official-manga-trailer-images-1.jpg" alt="Page 1" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 1</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(2)">
+                    <img src="https://i.postimg.cc/T3v8dTwK/thamizh-gaurdians-official-manga-trailer-images-2.jpg" alt="Page 2" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 2</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(3)">
+                    <img src="https://i.postimg.cc/13Gk4bV1/thamizh-gaurdians-official-manga-trailer-images-3.jpg" alt="Page 3" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 3</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(4)">
+                    <img src="https://i.postimg.cc/VN42WMF7/thamizh-gaurdians-official-manga-trailer-images-4.jpg" alt="Page 4" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 4</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(5)">
+                    <img src="https://i.postimg.cc/v8p8nFTF/thamizh-gaurdians-official-manga-trailer-images-5.jpg" alt="Page 5" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 5</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(6)">
+                    <img src="https://i.postimg.cc/Jz81TNjF/thamizh-gaurdians-official-manga-trailer-images-6.jpg" alt="Page 6" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 6</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(7)">
+                    <img src="https://i.postimg.cc/fbTMsM2y/thamizh-gaurdians-official-manga-trailer-images-7.jpg" alt="Page 7" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 7</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(8)">
+                    <img src="https://i.postimg.cc/Jh6M4SvP/thamizh-gaurdians-official-manga-trailer-images-8.jpg" alt="Page 8" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 8</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(9)">
+                    <img src="https://i.postimg.cc/pTmx9qtQ/thamizh-gaurdians-official-manga-trailer-images-9.jpg" alt="Page 9" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 9</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(10)">
+                    <img src="https://i.postimg.cc/kG8msGGn/thamizh-gaurdians-official-manga-trailer-images-10.jpg" alt="Page 10" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 10</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+                <div class="trailer-item relative group cursor-pointer" onclick="handlePageClick(11)">
+                    <img src="https://i.postimg.cc/7PTwwsVR/thamizh-gaurdians-official-manga-trailer-images-11.jpg" alt="Page 11" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-3">
+                        <span class="text-xs text-gray-300 font-mono">PAGE 11</span>
+                    </div>
+                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur-sm text-red-500 text-[10px] px-2 py-1 rounded-full border border-red-500/30">
+                        <i class="fas fa-eye"></i> Preview
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT US -->
+        <section id="about" class="py-12 md:py-24 px-4 border-t border-gray-800/50 max-w-6xl mx-auto">
+            <div class="text-center mb-10 md:mb-16">
+                <h2 class="font-bold mb-4">
+                    ABOUT <span class="gradient-text">THAMIZH MANGA CREATORS</span>
+                </h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Building the future of Tamil manga creators, readers, artists, and storytellers.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center mb-12 info-card glass rounded-2xl border border-gray-700/50">
+                <div class="order-2 md:order-1">
+                    <div class="flex items-center gap-2 mb-2 text-red-500 text-sm font-bold tracking-wider">
+                        <i class="fas fa-feather-alt"></i> THE MANGA
+                    </div>
+                    <h3 class="font-bold mb-3">⚔️ <span class="text-white">Thamizh Guardians</span></h3>
+                    <p class="text-gray-300 leading-relaxed mb-4 text-sm md:text-base">
+                        <strong>The Premise:</strong> An action-fantasy comic set in a world where ancient Tamil legends and warrior traditions are real. It follows a group of young, modern-day guardians who unlock an ancestral legacy and master spiritual or elemental powers to fight emerging dark forces.
+                    </p>
+                    <div class="mb-3">
+                        <strong class="text-gray-200 text-sm">Availability:</strong>
+                        <ul class="list-disc list-inside text-gray-300 text-xs md:text-sm mt-1 space-y-0.5">
+                            <li><a href="https://mangaplus-creators.jp/titles/lh2606092033210027363182" target="_blank" class="text-blue-400 hover:underline">MANGA Plus Creators</a></li>
+                            <li><a href="https://www.webtoons.com/en/canvas/thamizh-guardians-trailer-/list?title_no=1150445" target="_blank" class="text-blue-400 hover:underline">WEBTOON Canvas</a></li>
+                            <li><a href="https://globalcomix.com/c/thamizh-guardians" target="_blank" class="text-blue-400 hover:underline">GlobalComix</a></li>
+                        </ul>
+                    </div>
+                    <div class="flex gap-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 bg-gray-800 rounded-full text-xs text-gray-300 border border-gray-700">Action</span>
+                        <span class="px-2.5 py-0.5 bg-gray-800 rounded-full text-xs text-gray-300 border border-gray-700">Fantasy</span>
+                        <span class="px-2.5 py-0.5 bg-gray-800 rounded-full text-xs text-gray-300 border border-gray-700">Tamil Heritage</span>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 relative rounded-xl overflow-hidden shadow-[0_0_50px_rgba(220,38,38,0.3)] border border-red-500/30">
+                    <img src="https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg" class="w-full h-auto object-cover" alt="Thamizh Guardians Action Panel" />
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center mb-12 info-card glass rounded-2xl border border-gray-700/50">
+                <div class="relative rounded-xl overflow-hidden shadow-[0_0_50px_rgba(234,179,8,0.2)] border border-yellow-500/30">
+                    <img src="https://i.postimg.cc/fbTMsM2y/thamizh-gaurdians-official-manga-trailer-images-7.jpg" class="w-full h-auto object-cover" alt="Community Art" />
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-2 text-yellow-500 text-sm font-bold tracking-wider">
+                        <i class="fas fa-users"></i> THE COMMUNITY
+                    </div>
+                    <h3 class="font-bold mb-3">🎨 <span class="gradient-text">tamiz_manga_creators</span></h3>
+                    <p class="text-gray-300 leading-relaxed mb-3 text-sm md:text-base">
+                        <strong>The Hub:</strong> A dedicated Instagram-based community hub (<a href="https://www.instagram.com/tamiz_manga_creators/" target="_blank" class="text-yellow-400 hover:underline">@tamiz_manga_creators</a>) formed to put Tamil-inspired anime and manga on the global map.
+                    </p>
+                    <p class="text-gray-400 text-xs border-l-2 border-yellow-500 pl-3">
+                        <strong>The Link:</strong> They act as the primary promotional vehicle and community network pushing <span class="text-white font-bold">Thamizh Guardians</span> to the public.
+                    </p>
+                    <a href="https://www.instagram.com/tamiz_manga_creators/" target="_blank" class="inline-block mt-3 px-3 py-1.5 bg-black border border-yellow-500/50 rounded-full text-xs hover:bg-white/5 transition">
+                        <i class="fab fa-instagram mr-1"></i> Visit Community
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center mb-12 info-card glass rounded-2xl border border-gray-700/50">
+                <div class="order-2 md:order-1">
+                    <div class="flex items-center gap-2 mb-2 text-blue-400 text-sm font-bold tracking-wider">
+                        <i class="fas fa-film"></i> THE PRODUCTION
+                    </div>
+                    <h3 class="font-bold mb-3">🎬 <span class="text-blue-400">SV Studios</span></h3>
+                    <p class="text-gray-300 leading-relaxed mb-3 text-sm md:text-base">
+                        <strong>Production & Visuals:</strong> In the context of Tamil indie animation and visual projects, SV Studios operates out of Chennai with connections in visual effects production.
+                    </p>
+                    <p class="text-gray-300 leading-relaxed text-sm md:text-base">
+                        <strong>The Role:</strong> They serve as the technical backbone handling the visual elements, video editing, and production aspects needed to assemble the high-quality motion teasers, panels, and trailers shared across platforms.
+                    </p>
+                </div>
+                <div class="order-1 md:order-2 relative rounded-xl overflow-hidden shadow-[0_0_50px_rgba(59,130,246,0.3)] border border-blue-500/30">
+                    <img src="https://i.postimg.cc/Jh6M4SvP/thamizh-gaurdians-official-manga-trailer-images-8.jpg" class="w-full h-auto object-cover" alt="SV Studios Visual" />
+                </div>
+            </div>
+
+            <div class="glass p-6 md:p-10 rounded-2xl border border-white/10 text-center">
+                <h3 class="text-2xl md:text-3xl font-bold mb-4">How They Connect</h3>
+                <p class="text-gray-300 max-w-3xl mx-auto text-sm md:text-base">
+                    <strong>Thamizh Guardians</strong> is an indie action-fantasy manga deeply rooted in Tamil culture, created and driven forward by a collaborative grassroots movement. The <strong>tamiz_manga_creators</strong> community provides the platform for talent, while <strong>SV Studios</strong> provides the technical production power. Together, they are building the future of Tamil manga on a global scale.
+                </p>
+                <div class="mt-4 flex justify-center gap-4 flex-wrap text-xs md:text-sm text-gray-400">
+                    <span><i class="fas fa-check-circle text-green-500 mr-1"></i> Community Driven</span>
+                    <span><i class="fas fa-check-circle text-green-500 mr-1"></i> Tamil Heritage</span>
+                    <span><i class="fas fa-check-circle text-green-500 mr-1"></i> Global Reach</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== TEAM / CREDITS ====================== -->
+        <section id="team" class="team-section border-t border-gray-800/50">
+            <div class="text-center mb-10 md:mb-14">
+                <h2 class="font-bold mb-3">
+                    MEET THE <span class="gradient-text">TEAM</span>
+                </h2>
+                <p class="text-gray-400 text-sm md:text-base">The passionate creators behind Thamizh Manga Creators and Thamizh Guardians.</p>
+            </div>
+
+            <!-- FOUNDER -->
+            <div class="founder-card">
+                <img src="https://i.postimg.cc/cCYv3sN3/Whats-App-Image-2026-05-29-at-10-35-44-PM.jpg"
+                alt="Santhosh"
+                class="profile-img"
+                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect fill=%22%231a1a1a%22 width=%22100%22 height=%22100%22/%3E%3Ctext x=%2250%22 y=%2255%22 text-anchor=%22middle%22 font-size=%2220%22 fill=%22%23dc2626%22 font-family=%22sans-serif%22%3E✧%3C/text%3E%3C/svg%3E'">
+                <div class="name gradient-text">Santhosh</div>
+                <div class="title">Founder &amp; Series Lead · Thamizh Manga Creators</div>
+                <div class="bio">
+                    <strong>Santhosh</strong> is an independent Indian storyboard artist and manga creator, best known for creating <strong>Thamizh Guardians</strong>.
+                    He specializes as a storyboard artist with a core focus on anime-style aesthetics and heavily stylized, lore-driven visual storytelling.
+                    His projects blend cultural legacy with internal psychology. Aside from action-fantasy themes, he has also written and fully completed a psychological/spiritual storyboard project titled
+                    <strong>"As I Still Breathe"</strong>.
+                    <br><br>
+                    Operating as a grassroots indie creator, Santhosh utilizes global self-publishing platforms to build and network with local teams,
+                    elevating Tamil-inspired concepts to international anime and manga standards. As the primary author and series lead for
+                    <strong>Thamizh Guardians</strong>, he launched the introductory chapters on global networks to build the audience base.
+                    His work is distinct for taking classical South Indian warrior history and mythology and successfully adapting it into a modern, sequential manga layout.
+                </div>
+                <div class="tags">
+                    <span>🎨 Storyboard Artist</span>
+                    <span>✍️ Manga Creator</span>
+                    <span>📖 Thamizh Guardians</span>
+                    <span>🇮🇳 Tamil Heritage</span>
+                    <span>🧠 As I Still Breathe</span>
+                </div>
+            </div>
+
+            <!-- TEAM GRID -->
+            <div class="team-grid">
+                <div class="team-member">
+                    <span class="avatar">🎨</span>
+                    <div class="name">Vikram Raj</div>
+                    <div class="role">Lead Artist</div>
+                    <div class="desc">Character design &amp; key visuals</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">📝</span>
+                    <div class="name">Deepak</div>
+                    <div class="role">Script Writer</div>
+                    <div class="desc">Dialogue &amp; narrative structure</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🎤</span>
+                    <div class="name">James</div>
+                    <div class="role">Male Dubber</div>
+                    <div class="desc">Voice acting for male characters</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🎤</span>
+                    <div class="name">Roshini</div>
+                    <div class="role">Female Dubber</div>
+                    <div class="desc">Voice acting for female characters</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🖌️</span>
+                    <div class="name">Meena S.</div>
+                    <div class="role">Colorist</div>
+                    <div class="desc">Vibrant palettes &amp; atmosphere</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">📋</span>
+                    <div class="name">Ravi K.</div>
+                    <div class="role">Storyboard Artist</div>
+                    <div class="desc">Panel flow &amp; action sequencing</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🔊</span>
+                    <div class="name">Divya R.</div>
+                    <div class="role">Sound Designer</div>
+                    <div class="desc">Audio landscapes &amp; effects</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🌐</span>
+                    <div class="name">Karthik N.</div>
+                    <div class="role">Translator</div>
+                    <div class="desc">Tamil &amp; English localization</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">📋</span>
+                    <div class="name">Gowtham</div>
+                    <div class="role">Project Management &amp; Outreach</div>
+                    <div class="desc">Coordinating projects &amp; community outreach</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">✂️</span>
+                    <div class="name">Sudharson Surya</div>
+                    <div class="role">Editor</div>
+                    <div class="desc">Sequence refinement &amp; pacing</div>
+                </div>
+                <div class="team-member">
+                    <span class="avatar">🔤</span>
+                    <div class="name">Nisha A.</div>
+                    <div class="role">Letterer</div>
+                    <div class="desc">Typography &amp; speech bubbles</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-gray-800 py-8 md:py-12 px-4 text-center">
+            <div class="text-2xl font-black mb-3 gradient-text">THAMIZH MANGA CREATORS</div>
+            <p class="text-gray-500 text-xs md:text-sm mb-4">Stories Beyond Imagination &copy; 2026</p>
+            <div class="flex justify-center gap-4 md:gap-6 text-gray-400 text-lg">
+                <a href="https://twitter.com" target="_blank" class="hover:text-red-500 transition"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.instagram.com/tamiz_manga_creators/" target="_blank" class="hover:text-red-500 transition"><i class="fab fa-instagram"></i></a>
+                <a href="https://youtube.com" target="_blank" class="hover:text-red-500 transition"><i class="fab fa-youtube"></i></a>
+                <a href="https://discord.com" target="_blank" class="hover:text-red-500 transition"><i class="fab fa-discord"></i></a>
+            </div>
+            <div class="mt-3 text-xs text-gray-600">
+                <a href="#" onclick="event.preventDefault(); openModal('admin-login-modal');" class="hover:text-red-400 transition">⚙️ Admin</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ======================== READER OVERLAY ======================== -->
+    <div id="reader-overlay">
+        <button class="close-reader" onclick="closeReader()">✕ Close</button>
+        <div class="reader-nav" id="reader-nav">
+            <button onclick="readerGoTo(0)" id="reader-first-btn">⏮ First</button>
+            <button onclick="readerGoTo(currentReaderPage - 1)" id="reader-prev-btn">◀ Prev</button>
+            <span class="page-indicator" id="reader-page-indicator">Page 1 / 12</span>
+            <button onclick="readerGoTo(currentReaderPage + 1)" id="reader-next-btn">Next ▶</button>
+            <button onclick="readerGoTo(11)" id="reader-last-btn">Last ⏭</button>
+        </div>
+        <div id="reader-content" class="w-full flex flex-col items-center py-2 md:py-4 px-2"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. THREE.JS BACKGROUND
+        // ============================================================
+        (function initThree() {
+            const container = document.getElementById('three-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 6;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            const particlesGeo = new THREE.BufferGeometry();
+            const count = Math.min(1500, Math.floor(window.innerWidth / 1.2));
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 30;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.03,
+                color: 0xfbbf24,
+                transparent: true,
+                opacity: 0.6,
+            });
+            const particles = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particles);
+
+            const loader = new THREE.TextureLoader();
+            const panelData = [
+                { x: -3.5, y: 1.5, z: -1, file: 'https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg' },
+                { x: 3.5, y: -1.0, z: 0, file: 'https://i.postimg.cc/jq901HY9/thamizh-gaurdians-official-manga-trailer-images-1.jpg' },
+                { x: -2.0, y: -2.5, z: 2, file: 'https://i.postimg.cc/T3v8dTwK/thamizh-gaurdians-official-manga-trailer-images-2.jpg' },
+                { x: 2.5, y: 2.0, z: 3, file: 'https://i.postimg.cc/13Gk4bV1/thamizh-gaurdians-official-manga-trailer-images-3.jpg' },
+            ];
+
+            const panels = [];
+            panelData.forEach((p) => {
+                loader.load(p.file, (texture) => {
+                    const geometry = new THREE.PlaneGeometry(1.8, 2.4);
+                    const material = new THREE.MeshBasicMaterial({
+                        map: texture,
+                        transparent: true,
+                        opacity: 0.9,
+                        side: THREE.DoubleSide,
+                    });
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.set(p.x, p.y, p.z);
+                    scene.add(mesh);
+                    panels.push(mesh);
+                });
+            });
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambient);
+            const point = new THREE.PointLight(0xffaa00, 0.8, 15);
+            point.position.set(0, 2, 5);
+            scene.add(point);
+
+            const mouse = { x: 0, y: 0 };
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particles.rotation.y += 0.0003;
+                particles.rotation.x += 0.0001;
+
+                panels.forEach((panel, i) => {
+                    const targetX = panel.position.x + (mouse.x * 0.4 - panel.position.x) * 0.01;
+                    const targetY = panel.position.y + (mouse.y * 0.3 - panel.position.y) * 0.01;
+                    panel.position.x += (targetX - panel.position.x) * 0.05;
+                    panel.position.y += (targetY - panel.position.y) * 0.05;
+                    panel.rotation.y += 0.003;
+                    panel.rotation.x = Math.sin(Date.now() * 0.0008 + i) * 0.1;
+                });
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
+
+        // ============================================================
+        // 2. GSAP SCROLL ANIMATIONS
+        // ============================================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray('.trailer-item').forEach((item, i) => {
+            gsap.from(item, {
+                scrollTrigger: { trigger: item, start: 'top 90%', toggleActions: 'play none none none' },
+                opacity: 0,
+                y: 40,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'power2.out',
+            });
+        });
+
+        gsap.utils.toArray('.info-card').forEach((item, i) => {
+            gsap.from(item, {
+                scrollTrigger: { trigger: item, start: 'top 85%' },
+                opacity: 0,
+                y: 30,
+                duration: 0.8,
+                delay: 0.2,
+                ease: 'power2.out',
+            });
+        });
+
+        gsap.utils.toArray('.team-member').forEach((item, i) => {
+            gsap.from(item, {
+                scrollTrigger: { trigger: item, start: 'top 90%' },
+                opacity: 0,
+                y: 30,
+                duration: 0.6,
+                delay: i * 0.08,
+                ease: 'power2.out',
+            });
+        });
+
+        gsap.from('.founder-card', {
+            scrollTrigger: { trigger: '.founder-card', start: 'top 85%' },
+            opacity: 0,
+            y: 40,
+            duration: 0.8,
+            ease: 'power2.out',
+        });
+
+        // ============================================================
+        // 3. TOAST NOTIFICATION
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ============================================================
+        // 4. MODAL HELPERS
+        // ============================================================
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target === el) {
+                    el.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // ============================================================
+        // 5. MOBILE NAV
+        // ============================================================
+        function toggleNav() {
+            const nav = document.getElementById('navLinks');
+            const hamburger = document.querySelector('.hamburger');
+            nav.classList.toggle('open');
+            hamburger.classList.toggle('active');
+        }
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                const nav = document.getElementById('navLinks');
+                const hamburger = document.querySelector('.hamburger');
+                if (nav.classList.contains('open')) {
+                    nav.classList.remove('open');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+
+        // ============================================================
+        // 6. DATA STORE (localStorage)
+        // ============================================================
+        const DB = {
+            getUsers() { return JSON.parse(localStorage.getItem('tmc_users') || '[]'); },
+            setUsers(u) { localStorage.setItem('tmc_users', JSON.stringify(u)); },
+            getContent() { return JSON.parse(localStorage.getItem('tmc_content') || '[]'); },
+            setContent(c) { localStorage.setItem('tmc_content', JSON.stringify(c)); },
+            getComments() { return JSON.parse(localStorage.getItem('tmc_comments') || '[]'); },
+            setComments(c) { localStorage.setItem('tmc_comments', JSON.stringify(c)); },
+            getReviews() { return JSON.parse(localStorage.getItem('tmc_reviews') || '[]'); },
+            setReviews(r) { localStorage.setItem('tmc_reviews', JSON.stringify(r)); },
+            getCurrentUser() {
+                const data = localStorage.getItem('tmc_current_user');
+                return data ? JSON.parse(data) : null;
+            },
+            setCurrentUser(u) {
+                localStorage.setItem('tmc_current_user', u ? JSON.stringify(u) : '');
+            },
+            isAdmin() {
+                const u = this.getCurrentUser();
+                return u && u.role === 'admin';
+            },
+            isReader() {
+                const u = this.getCurrentUser();
+                return u && (u.role === 'reader' || u.role === 'creator');
+            },
+            isCreator() {
+                const u = this.getCurrentUser();
+                return u && u.role === 'creator';
+            }
+        };
+
+        (function seedAdmin() {
+            const users = DB.getUsers();
+            if (!users.find(u => u.role === 'admin')) {
+                users.push({
+                    id: 'admin_001',
+                    username: 'admin',
+                    password: 'admin123',
+                    email: 'admin@thamizhmanga.com',
+                    role: 'admin',
+                    name: 'Administrator',
+                    createdAt: Date.now()
+                });
+                DB.setUsers(users);
+            }
+        })();
+
+        // ============================================================
+        // 7. AUTHENTICATION
+        // ============================================================
+
+        function registerReader(e) {
+            e.preventDefault();
+            const name = document.getElementById('rr-name').value.trim();
+            const email = document.getElementById('rr-email').value.trim();
+            const username = document.getElementById('rr-username').value.trim();
+            const password = document.getElementById('rr-password').value;
+
+            if (!name || !email || !username || password.length < 6) {
+                showToast('Please fill all fields. Password must be at least 6 characters.', 'error');
+                return;
+            }
+
+            const users = DB.getUsers();
+            if (users.find(u => u.username === username)) {
+                showToast('Username already taken.', 'error');
+                return;
+            }
+            if (users.find(u => u.email === email)) {
+                showToast('Email already registered.', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'reader_' + Date.now(),
+                name,
+                email,
+                username,
+                password,
+                role: 'reader',
+                createdAt: Date.now()
+            };
+            users.push(newUser);
+            DB.setUsers(users);
+            DB.setCurrentUser(newUser);
+            closeModal('reader-register-modal');
+            updateUI();
+            showToast('Account created! Welcome, ' + name + '!', 'success');
+        }
+
+        function loginReader(e) {
+            e.preventDefault();
+            const username = document.getElementById('rl-username').value.trim();
+            const password = document.getElementById('rl-password').value.trim();
+
+            const users = DB.getUsers();
+            const user = users.find(u => (u.username === username || u.email === username) && u.password === password && (u
+                .role === 'reader' || u.role === 'creator'));
+            if (!user) {
+                showToast('Invalid credentials.', 'error');
+                return;
+            }
+            DB.setCurrentUser(user);
+            closeModal('reader-login-modal');
+            updateUI();
+            showToast('Welcome back, ' + user.name + '!', 'success');
+        }
+
+        function loginAdmin(e) {
+            e.preventDefault();
+            const username = document.getElementById('al-username').value.trim();
+            const password = document.getElementById('al-password').value.trim();
+
+            const users = DB.getUsers();
+            const user = users.find(u => u.username === username && u.password === password && u.role === 'admin');
+            if (!user) {
+                showToast('Invalid admin credentials.', 'error');
+                return;
+            }
+            DB.setCurrentUser(user);
+            closeModal('admin-login-modal');
+            updateUI();
+            openAdminDashboard();
+            showToast('Welcome Admin!', 'success');
+        }
+
+        function registerCreator(e) {
+            e.preventDefault();
+            const name = document.getElementById('cr-name').value.trim();
+            const email = document.getElementById('cr-email').value.trim();
+            const username = document.getElementById('cr-username').value.trim();
+            const password = document.getElementById('cr-password').value.trim();
+            const role = document.getElementById('cr-role').value;
+            const bio = document.getElementById('cr-bio').value.trim();
+
+            if (!name || !email || !username || password.length < 6 || !role) {
+                showToast('Please fill all required fields.', 'error');
+                return;
+            }
+
+            const users = DB.getUsers();
+            if (users.find(u => u.username === username)) {
+                showToast('Username already taken.', 'error');
+                return;
+            }
+            if (users.find(u => u.email === email)) {
+                showToast('Email already registered.', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'creator_' + Date.now(),
+                name,
+                email,
+                username,
+                password,
+                role: 'creator',
+                creatorRole: role,
+                bio: bio || 'No bio yet',
+                createdAt: Date.now()
+            };
+            users.push(newUser);
+            DB.setUsers(users);
+            DB.setCurrentUser(newUser);
+            closeModal('creator-register-modal');
+            updateUI();
+            showToast('Welcome, ' + name + '! You are now registered as a ' + role + '.', 'success');
+        }
+
+        function logoutReader() {
+            DB.setCurrentUser(null);
+            updateUI();
+            showToast('Logged out.', 'info');
+            if (document.getElementById('reader-overlay').classList.contains('active')) {
+                closeReader();
+            }
+        }
+
+        function logoutAdmin() {
+            DB.setCurrentUser(null);
+            closeModal('admin-dashboard-modal');
+            updateUI();
+            showToast('Admin logged out.', 'info');
+        }
+
+        // ============================================================
+        // 8. UI UPDATE
+        // ============================================================
+        function updateUI() {
+            const user = DB.getCurrentUser();
+            const statusEl = document.getElementById('nav-user-status');
+            const logoutBtn = document.getElementById('nav-logout-btn');
+            const adminLink = document.getElementById('nav-admin-link');
+
+            if (user) {
+                if (user.role === 'admin') {
+                    statusEl.innerHTML = '<span class="text-red-400 font-bold"><i class="fas fa-crown"></i> Admin</span>';
+                    logoutBtn.style.display = 'inline';
+                    adminLink.style.display = 'inline';
+                } else if (user.role === 'creator') {
+                    statusEl.innerHTML =
+                        `<span class="text-yellow-400"><i class="fas fa-pen-fancy"></i> ${user.creatorRole || 'Creator'}</span>`;
+                    logoutBtn.style.display = 'inline';
+                    adminLink.style.display = 'none';
+                } else {
+                    statusEl.innerHTML = `<span class="text-green-400"><i class="fas fa-user"></i> ${user.name}</span>`;
+                    logoutBtn.style.display = 'inline';
+                    adminLink.style.display = 'none';
+                }
+            } else {
+                statusEl.innerHTML = '';
+                logoutBtn.style.display = 'none';
+                adminLink.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        // 9. READER / MANGA ACCESS (FREE & OPEN)
+        // ============================================================
+
+        let currentReaderPage = 0;
+        const TOTAL_PAGES = 12;
+
+        const PAGE_LINKS = [
+            'https://i.postimg.cc/DZ2YWZkW/thamizh-gaurdians-official-manga-trailer-images-0.jpg',
+            'https://i.postimg.cc/jq901HY9/thamizh-gaurdians-official-manga-trailer-images-1.jpg',
+            'https://i.postimg.cc/T3v8dTwK/thamizh-gaurdians-official-manga-trailer-images-2.jpg',
+            'https://i.postimg.cc/13Gk4bV1/thamizh-gaurdians-official-manga-trailer-images-3.jpg',
+            'https://i.postimg.cc/VN42WMF7/thamizh-gaurdians-official-manga-trailer-images-4.jpg',
+            'https://i.postimg.cc/v8p8nFTF/thamizh-gaurdians-official-manga-trailer-images-5.jpg',
+            'https://i.postimg.cc/Jz81TNjF/thamizh-gaurdians-official-manga-trailer-images-6.jpg',
+            'https://i.postimg.cc/fbTMsM2y/thamizh-gaurdians-official-manga-trailer-images-7.jpg',
+            'https://i.postimg.cc/Jh6M4SvP/thamizh-gaurdians-official-manga-trailer-images-8.jpg',
+            'https://i.postimg.cc/pTmx9qtQ/thamizh-gaurdians-official-manga-trailer-images-9.jpg',
+            'https://i.postimg.cc/kG8msGGn/thamizh-gaurdians-official-manga-trailer-images-10.jpg',
+            'https://i.postimg.cc/7PTwwsVR/thamizh-gaurdians-official-manga-trailer-images-11.jpg'
+        ];
+
+        function handleReadNow() {
+            openReader(0);
+        }
+
+        function handlePageClick(index) {
+            openReader(index);
+        }
+
+        function openReader(startIndex) {
+            currentReaderPage = Math.max(0, Math.min(startIndex || 0, TOTAL_PAGES - 1));
+            const overlay = document.getElementById('reader-overlay');
+            const content = document.getElementById('reader-content');
+
+            if (!overlay || !content) {
+                showToast('Reader could not be loaded. Please try again.', 'error');
+                return;
+            }
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            renderReaderPages();
+        }
+
+        function closeReader() {
+            const overlay = document.getElementById('reader-overlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+            }
+            document.body.style.overflow = '';
+        }
+
+        function readerGoTo(index) {
+            if (index < 0 || index >= TOTAL_PAGES) return;
+            currentReaderPage = index;
+            renderReaderPages();
+            const container = document.getElementById('reader-content');
+            if (container) {
+                container.scrollTop = 0;
+            }
+        }
+
+        function renderReaderPages() {
+            const container = document.getElementById('reader-content');
+            if (!container) return;
+
+            const user = DB.getCurrentUser();
+
+            let html = `
+                <div class="w-full max-w-[700px] flex justify-between items-center mb-3 px-2 flex-wrap gap-2">
+                    <span class="text-sm text-gray-400">${user ? '👤 ' + user.name : '📖 Reading freely'}</span>
+                    <span class="text-xs text-gray-500">${TOTAL_PAGES} pages</span>
+                </div>
+            `;
+
+            const startPage = Math.max(0, currentReaderPage - 1);
+            const endPage = Math.min(TOTAL_PAGES - 1, currentReaderPage + 1);
+
+            for (let i = startPage; i <= endPage; i++) {
+                const isCurrent = i === currentReaderPage;
+                const opacity = isCurrent ? '1' : '0.5';
+                const scale = isCurrent ? 'scale(1)' : 'scale(0.92)';
+                html += `
+                    <img src="${PAGE_LINKS[i]}" class="reader-page" alt="Page ${i}" 
+                         style="opacity:${opacity}; transform:${scale}; transition: all 0.5s ease; border: ${isCurrent ? '2px solid rgba(220,38,38,0.3)' : 'none'};" 
+                         onload="this.style.opacity='${opacity}'; this.style.transform='${scale}';" 
+                         onclick="readerGoTo(${i})"
+                         onerror="this.style.opacity='1'; this.style.transform='scale(1)'; this.style.border='1px solid #dc2626'; this.style.padding='20px'; this.style.background='#1a1a1a'; this.alt='Page ${i} (image not found)'; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 600%22%3E%3Crect fill=%22%231a1a1a%22 width=%22400%22 height=%22600%22/%3E%3Ctext x=%22200%22 y=%22300%22 text-anchor=%22middle%22 font-size=%2230%22 fill=%22%23555%22 font-family=%22sans-serif%22%3EPage ${i}%3C/text%3E%3Ctext x=%22200%22 y=%22340%22 text-anchor=%22middle%22 font-size=%2218%22 fill=%22%23333%22 font-family=%22sans-serif%22%3E(image not found)%3C/text%3E%3C/svg%3E';" />
+                `;
+            }
+
+            // Comments & Reviews section (only for logged-in users)
+            if (user && (user.role === 'reader' || user.role === 'creator' || user.role === 'admin')) {
+                html += `
+                    <div class="reader-section mt-6">
+                        <h3><i class="fas fa-comments text-red-500 mr-2"></i> Discussion & Reviews</h3>
+
+                        <div class="glass p-4 rounded-xl mb-4 border border-gray-700/50">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <span class="text-sm text-gray-300">Rate this manga:</span>
+                                <div class="review-stars" id="review-stars">
+                                    <i class="fas fa-star" data-val="1" onclick="setReview(1)"></i>
+                                    <i class="fas fa-star" data-val="2" onclick="setReview(2)"></i>
+                                    <i class="fas fa-star" data-val="3" onclick="setReview(3)"></i>
+                                    <i class="fas fa-star" data-val="4" onclick="setReview(4)"></i>
+                                    <i class="fas fa-star" data-val="5" onclick="setReview(5)"></i>
+                                </div>
+                                <span id="review-status" class="text-xs text-gray-400">Not rated yet</span>
+                            </div>
+                            <div class="mt-2 flex gap-2">
+                                <input type="text" id="review-text" placeholder="Write a review..." class="flex-1 bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-red-500" />
+                                <button onclick="submitReview()" class="px-4 py-2 bg-red-600 rounded-lg text-xs font-bold hover:bg-red-700 transition">Post Review</button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="comment-input" placeholder="Write a comment..." class="flex-1 bg-black/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-red-500" />
+                            <button onclick="submitComment()" class="px-4 py-2 bg-white/10 border border-gray-700 rounded-lg text-xs font-bold hover:bg-white/20 transition">
+                                <i class="fas fa-paper-plane mr-1"></i> Comment
+                            </button>
+                        </div>
+
+                        <div id="comments-list" class="space-y-3">
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="reader-section mt-6">
+                        <div class="reader-login-prompt glass p-6 rounded-xl border border-gray-700/50">
+                            <i class="fas fa-lock text-3xl text-gray-500 mb-3 block"></i>
+                            <p class="text-gray-300">To comment, like, share, and review, please <a onclick="closeReader(); openModal('reader-login-modal');" class="text-red-400 hover:underline">login</a> or <a onclick="closeReader(); openModal('reader-register-modal');" class="text-red-400 hover:underline">create an account</a>.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+
+            // Update nav buttons and indicator
+            document.getElementById('reader-page-indicator').textContent = `Page ${currentReaderPage + 1} / ${TOTAL_PAGES}`;
+            document.getElementById('reader-prev-btn').disabled = currentReaderPage === 0;
+            document.getElementById('reader-next-btn').disabled = currentReaderPage === TOTAL_PAGES - 1;
+            document.getElementById('reader-first-btn').disabled = currentReaderPage === 0;
+            document.getElementById('reader-last-btn').disabled = currentReaderPage === TOTAL_PAGES - 1;
+
+            if (user && (user.role === 'reader' || user.role === 'creator' || user.role === 'admin')) {
+                renderComments();
+                renderUserReview();
+            }
+
+            // Scroll to the current page
+            const images = container.querySelectorAll('.reader-page');
+            if (images.length > 0) {
+                const centerIndex = Math.min(1, images.length - 1);
+                images[centerIndex]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // ============================================================
+        // 10. COMMENTS
+        // ============================================================
+
+        function submitComment() {
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) { showToast('Please write a comment.', 'error'); return; }
+
+            const user = DB.getCurrentUser();
+            if (!user) { showToast('Please login first.', 'error'); return; }
+
+            const comments = DB.getComments();
+            comments.push({
+                id: 'c_' + Date.now(),
+                userId: user.id,
+                username: user.name,
+                userRole: user.role,
+                text: text,
+                likes: 0,
+                likedBy: [],
+                createdAt: Date.now()
+            });
+            DB.setComments(comments);
+            input.value = '';
+            renderComments();
+            showToast('Comment posted!', 'success');
+        }
+
+        function renderComments() {
+            const container = document.getElementById('comments-list');
+            if (!container) return;
+            const comments = DB.getComments();
+            const user = DB.getCurrentUser();
+
+            if (comments.length === 0) {
+                container.innerHTML =
+                    `<div class="text-center text-gray-500 text-sm py-6">No comments yet. Be the first to share your thoughts!</div>`;
+                return;
+            }
+
+            const sorted = [...comments].reverse();
+            container.innerHTML = sorted.map(c => {
+                const isLiked = user && c.likedBy && c.likedBy.includes(user.id);
+                const likeCount = c.likes || 0;
+                const timeAgo = timeSince(c.createdAt);
+                const roleBadge = c.userRole === 'creator' ?
+                    '<span class="role-badge">🎨 Creator</span>' :
+                    c.userRole === 'admin' ?
+                    '<span class="role-badge" style="background:rgba(220,38,38,0.2);color:#f87171;">👑 Admin</span>' :
+                    '<span class="role-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa;">📖 Reader</span>';
+
+                return `
+                    <div class="comment-item">
+                        <div class="head">
+                            <span class="user">${c.username} ${roleBadge}</span>
+                            <span class="time">${timeAgo}</span>
+                        </div>
+                        <div class="text">${escapeHtml(c.text)}</div>
+                        <div class="actions-bar">
+                            <span onclick="toggleLike('${c.id}')" class="${isLiked ? 'liked' : ''}">
+                                <i class="fas fa-heart"></i> <span>${likeCount}</span>
+                            </span>
+                            <span onclick="shareComment('${c.id}')"><i class="fas fa-share"></i> Share</span>
+                            <span onclick="replyToComment('${c.id}')"><i class="fas fa-reply"></i> Reply</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleLike(commentId) {
+            const user = DB.getCurrentUser();
+            if (!user) { showToast('Please login to like.', 'error'); return; }
+
+            const comments = DB.getComments();
+            const idx = comments.findIndex(c => c.id === commentId);
+            if (idx === -1) return;
+            const c = comments[idx];
+            if (!c.likedBy) c.likedBy = [];
+            if (c.likedBy.includes(user.id)) {
+                c.likedBy = c.likedBy.filter(id => id !== user.id);
+                c.likes = (c.likes || 1) - 1;
+            } else {
+                c.likedBy.push(user.id);
+                c.likes = (c.likes || 0) + 1;
+            }
+            DB.setComments(comments);
+            renderComments();
+        }
+
+        function shareComment(commentId) {
+            const comments = DB.getComments();
+            const c = comments.find(c => c.id === commentId);
+            if (!c) return;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Thamizh Manga Comment',
+                    text: `"${c.text}" — ${c.username}`,
+                    url: window.location.href
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(`"${c.text}" — ${c.username} on Thamizh Manga Creators`)
+                    .then(() => showToast('Comment copied to clipboard!', 'success'))
+                    .catch(() => showToast('Share feature not available.', 'info'));
+            }
+        }
+
+        function replyToComment(commentId) {
+            const input = document.getElementById('comment-input');
+            if (input) {
+                input.focus();
+                input.placeholder = 'Reply to comment...';
+                input.dataset.replyTo = commentId;
+                showToast('Type your reply and post.', 'info');
+            }
+        }
+
+        // ============================================================
+        // 11. REVIEWS
+        // ============================================================
+
+        let selectedRating = 0;
+
+        function setReview(val) {
+            selectedRating = val;
+            const stars = document.querySelectorAll('#review-stars i');
+            stars.forEach(s => {
+                const v = parseInt(s.dataset.val);
+                s.classList.toggle('active', v <= val);
+            });
+            document.getElementById('review-status').textContent = `${val} star${val > 1 ? 's' : ''}`;
+        }
+
+        function submitReview() {
+            const user = DB.getCurrentUser();
+            if (!user) { showToast('Please login to review.', 'error'); return; }
+            if (selectedRating === 0) { showToast('Please select a rating.', 'error'); return; }
+
+            const text = document.getElementById('review-text').value.trim();
+            const reviews = DB.getReviews();
+
+            const existing = reviews.find(r => r.userId === user.id);
+            if (existing) {
+                existing.rating = selectedRating;
+                existing.text = text || existing.text;
+                existing.updatedAt = Date.now();
+                DB.setReviews(reviews);
+                showToast('Review updated!', 'success');
+            } else {
+                reviews.push({
+                    id: 'r_' + Date.now(),
+                    userId: user.id,
+                    username: user.name,
+                    userRole: user.role,
+                    rating: selectedRating,
+                    text: text || 'No comment',
+                    createdAt: Date.now()
+                });
+                DB.setReviews(reviews);
+                showToast('Review posted!', 'success');
+            }
+            renderComments();
+            document.getElementById('review-text').value = '';
+        }
+
+        function renderUserReview() {
+            const user = DB.getCurrentUser();
+            if (!user) return;
+            const reviews = DB.getReviews();
+            const existing = reviews.find(r => r.userId === user.id);
+            if (existing) {
+                selectedRating = existing.rating;
+                setReview(existing.rating);
+                document.getElementById('review-text').value = existing.text || '';
+                document.getElementById('review-status').textContent =
+                `Your rating: ${existing.rating} star${existing.rating > 1 ? 's' : ''}`;
+            }
+        }
+
+        // ============================================================
+        // 12. ADMIN DASHBOARD
+        // ============================================================
+
+        let adminTab = 'manage';
+
+        function openAdminDashboard() {
+            const user = DB.getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                openModal('admin-login-modal');
+                return;
+            }
+            document.getElementById('admin-welcome').textContent = '👋 ' + user.name;
+            openModal('admin-dashboard-modal');
+            renderAdminDashboard();
+        }
+
+        function switchAdminTab(tab) {
+            adminTab = tab;
+            document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.admin-tabs button[data-tab="${tab}"]`).classList.add('active');
+            document.getElementById('admin-tab-manage').style.display = tab === 'manage' ? 'block' : 'none';
+            document.getElementById('admin-tab-add').style.display = tab === 'add' ? 'block' : 'none';
+            document.getElementById('admin-tab-users').style.display = tab === 'users' ? 'block' : 'none';
+            if (tab === 'manage') renderAdminContent();
+            if (tab === 'users') renderAdminUsers();
+        }
+
+        function renderAdminDashboard() {
+            renderAdminContent();
+            renderAdminUsers();
+            const content = DB.getContent();
+            const users = DB.getUsers();
+            document.getElementById('admin-stats').textContent =
+                `📦 ${content.length} content items · 👥 ${users.length} users`;
+        }
+
+        function renderAdminContent() {
+            const container = document.getElementById('admin-content-list');
+            const content = DB.getContent();
+            if (content.length === 0) {
+                container.innerHTML =
+                    `<div class="text-center text-gray-500 text-sm py-8">No content yet. Add your first piece!</div>`;
+                return;
+            }
+            container.innerHTML = content.map((item, idx) => {
+                const typeIcon = {
+                    video: '🎬',
+                    audio: '🎵',
+                    image: '🖼️',
+                    pdf: '📄',
+                    text: '📝'
+                } [item.type] || '📄';
+                return `
+                    <div class="admin-item">
+                        <div class="info">
+                            <div class="title">${typeIcon} ${escapeHtml(item.title)}</div>
+                            <div class="meta">${item.type} · ${timeSince(item.createdAt)}</div>
+                        </div>
+                        <div class="actions">
+                            <button class="edit-btn" onclick="editContent('${item.id}')"><i class="fas fa-pen"></i></button>
+                            <button class="delete-btn" onclick="deleteContent('${item.id}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addContent(e) {
+            e.preventDefault();
+            const type = document.getElementById('ac-type').value;
+            const title = document.getElementById('ac-title').value.trim();
+            const url = document.getElementById('ac-url').value.trim();
+            const desc = document.getElementById('ac-desc').value.trim();
+            const thumb = document.getElementById('ac-thumb').value.trim();
+
+            if (!type || !title) {
+                showToast('Please select type and enter a title.', 'error');
+                return;
+            }
+
+            const content = DB.getContent();
+            content.push({
+                id: 'cnt_' + Date.now(),
+                type,
+                title,
+                url: url || '',
+                description: desc || '',
+                thumbnail: thumb || '',
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            DB.setContent(content);
+            document.getElementById('admin-add-form').reset();
+            renderAdminContent();
+            renderAdminDashboard();
+            showToast('Content added successfully!', 'success');
+        }
+
+        function editContent(id) {
+            const content = DB.getContent();
+            const item = content.find(c => c.id === id);
+            if (!item) return;
+            const newTitle = prompt('Edit title:', item.title);
+            if (newTitle !== null && newTitle.trim()) {
+                item.title = newTitle.trim();
+                item.updatedAt = Date.now();
+                DB.setContent(content);
+                renderAdminContent();
+                renderAdminDashboard();
+                showToast('Content updated.', 'success');
+            }
+        }
+
+        function deleteContent(id) {
+            if (!confirm('Delete this content?')) return;
+            let content = DB.getContent();
+            content = content.filter(c => c.id !== id);
+            DB.setContent(content);
+            renderAdminContent();
+            renderAdminDashboard();
+            showToast('Content deleted.', 'info');
+        }
+
+        function renderAdminUsers() {
+            const container = document.getElementById('admin-user-list');
+            const users = DB.getUsers();
+            if (users.length === 0) {
+                container.innerHTML =
+                    `<div class="text-center text-gray-500 text-sm py-8">No users registered yet.</div>`;
+                return;
+            }
+            container.innerHTML = users.map(u => {
+                const roleLabel = u.role === 'admin' ? '👑 Admin' :
+                    u.role === 'creator' ? `🎨 ${u.creatorRole || 'Creator'}` : '📖 Reader';
+                return `
+                    <div class="admin-item">
+                        <div class="info">
+                            <div class="title">${escapeHtml(u.name)} <span class="text-xs text-gray-500">@${escapeHtml(u.username)}</span></div>
+                            <div class="meta">${roleLabel} · ${timeSince(u.createdAt)}</div>
+                        </div>
+                        <div class="actions">
+                            ${u.role !== 'admin' ? `<button class="delete-btn" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button>` : '<span class="text-xs text-gray-600">Protected</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteUser(id) {
+            if (!confirm('Delete this user?')) return;
+            let users = DB.getUsers();
+            const user = users.find(u => u.id === id);
+            if (user && user.role === 'admin') {
+                showToast('Cannot delete admin.', 'error');
+                return;
+            }
+            users = users.filter(u => u.id !== id);
+            DB.setUsers(users);
+            renderAdminUsers();
+            renderAdminDashboard();
+            showToast('User deleted.', 'info');
+        }
+
+        // ============================================================
+        // 13. GOOGLE SIGN-IN
+        // ============================================================
+
+        const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+
+        function initGoogleSignIn() {
+            if (typeof google === 'undefined' || typeof google.accounts === 'undefined') {
+                setTimeout(initGoogleSignIn, 500);
+                return;
+            }
+
+            try {
+                google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: handleGoogleSignIn,
+                    context: 'signin',
+                    ux_mode: 'popup',
+                    auto_select: false,
+                    cancel_on_tap_outside: true,
+                });
+
+                const loginWrapper = document.getElementById('google-signin-wrapper');
+                if (loginWrapper) {
+                    google.accounts.id.renderButton(loginWrapper, {
+                        theme: 'outline',
+                        size: 'large',
+                        text: 'signin_with',
+                        shape: 'rectangular',
+                        logo_alignment: 'left',
+                    });
+                }
+
+                const registerWrapper = document.getElementById('google-signin-register-wrapper');
+                if (registerWrapper) {
+                    google.accounts.id.renderButton(registerWrapper, {
+                        theme: 'outline',
+                        size: 'large',
+                        text: 'signup_with',
+                        shape: 'rectangular',
+                        logo_alignment: 'left',
+                    });
+                }
+            } catch (err) {
+                console.error('Google Sign-In initialization error:', err);
+            }
+        }
+
+        function handleGoogleSignIn(response) {
+            try {
+                const credential = response.credential;
+                const payload = JSON.parse(atob(credential.split('.')[1]));
+
+                const email = payload.email;
+                const name = payload.name;
+                const googleId = payload.sub;
+
+                if (!email || !name) {
+                    showToast('Could not retrieve user info from Google.', 'error');
+                    return;
+                }
+
+                const users = DB.getUsers();
+                let user = users.find(u => u.email === email);
+
+                if (user) {
+                    DB.setCurrentUser(user);
+                    closeModal('reader-login-modal');
+                    closeModal('reader-register-modal');
+                    updateUI();
+                    showToast('Welcome back, ' + user.name + '!', 'success');
+                } else {
+                    const newUser = {
+                        id: 'google_' + Date.now(),
+                        name: name,
+                        email: email,
+                        username: email.split('@')[0] + '_' + Date.now().toString().slice(-4),
+                        password: 'google_oauth_' + googleId,
+                        role: 'reader',
+                        googleId: googleId,
+                        createdAt: Date.now()
+                    };
+                    users.push(newUser);
+                    DB.setUsers(users);
+                    DB.setCurrentUser(newUser);
+                    closeModal('reader-login-modal');
+                    closeModal('reader-register-modal');
+                    updateUI();
+                    showToast('Welcome, ' + name + '! Your account was created via Google.', 'success');
+                }
+            } catch (err) {
+                console.error('Google Sign-In error:', err);
+                showToast('Google Sign-In failed. Please try again.', 'error');
+            }
+        }
+
+        // ============================================================
+        // 14. UTILITY FUNCTIONS
+        // ============================================================
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function timeSince(timestamp) {
+            const diff = Date.now() - timestamp;
+            const seconds = Math.floor(diff / 1000);
+            if (seconds < 60) return 'just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return minutes + 'm ago';
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return hours + 'h ago';
+            const days = Math.floor(hours / 24);
+            if (days < 30) return days + 'd ago';
+            const months = Math.floor(days / 30);
+            if (months < 12) return months + 'mo ago';
+            const years = Math.floor(months / 12);
+            return years + 'y ago';
+        }
+
+        // ============================================================
+        // 15. INIT
+        // ============================================================
+
+        updateUI();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(m => {
+                    m.classList.remove('active');
+                    document.body.style.overflow = '';
+                });
+                if (document.getElementById('reader-overlay').classList.contains('active')) {
+                    closeReader();
+                }
+            }
+            if (e.key === 'ArrowRight' && document.getElementById('reader-overlay').classList.contains('active')) {
+                readerGoTo(currentReaderPage + 1);
+            }
+            if (e.key === 'ArrowLeft' && document.getElementById('reader-overlay').classList.contains('active')) {
+                readerGoTo(currentReaderPage - 1);
+            }
+        });
+
+        setTimeout(initGoogleSignIn, 1000);
+
+        console.log('Thamizh Manga Creators — Fully Responsive');
+        console.log('🔐 Admin: admin / admin123');
+        console.log('📖 Reading is FREE — no login required');
+        console.log('📖 Use arrow keys (← →) to navigate pages');
+    </script>
+</body>
+</html>
